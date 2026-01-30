@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đặt Hàng Hoa Dâu Tây</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .page-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            padding: 20px;
+        }
+
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group.full-width {
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .required {
+            color: #e74c3c;
+        }
+
+        input[type="text"],
+        input[type="tel"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .radio-option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .radio-option label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: normal;
+        }
+
+        #addressGroup {
+            display: none;
+            margin-top: 10px;
+        }
+
+        #addressGroup.show {
+            display: block;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .message.error strong {
+            font-weight: 600;
+        }
+
+        .error-text {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error-text.show {
+            display: block;
+        }
+
+        /* Feedback Slider Styles */
+        .feedback-section {
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            overflow: hidden;
+        }
+
+        .feedback-title {
+            text-align: center;
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .slider-container {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            border-radius: 15px;
+        }
+
+        .slider-track {
+            display: flex;
+            gap: 20px;
+            animation: slide 30s linear infinite;
+            will-change: transform;
+        }
+
+        .slider-track:hover {
+            animation-play-state: paused;
+        }
+
+        .feedback-item {
+            flex: 0 0 auto;
+            width: 200px;
+            height: 200px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+
+        .feedback-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .feedback-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            background-color: #f0f0f0;
+        }
+
+        @keyframes slide {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(calc(-50% - 10px));
+            }
+        }
+
+        /* Duplicate items for seamless loop */
+        .slider-track::after {
+            content: '';
+            display: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .feedback-item {
+                width: 150px;
+                height: 150px;
+            }
+
+            .feedback-section {
+                padding: 20px;
+            }
+
+            .feedback-title {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrapper">
+        <div class="container">
+            <h1>🌹 Đặt Hàng Hoa Dâu Tây</h1>
+            
+            <form id="orderForm">
+            <!-- Hàng 1: Số điện thoại và Số lượng -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="phone">Số điện thoại <span class="required">*</span></label>
+                    <input type="tel" id="phone" name="phone" required placeholder="Nhập số điện thoại">
+                    <div class="error-text" id="phoneError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="quantity">Số lượng <span class="required">*</span></label>
+                    <input type="number" id="quantity" name="quantity" required min="1" placeholder="Nhập số lượng">
+                    <div class="error-text" id="quantityError"></div>
+                </div>
+            </div>
+
+            <!-- Hàng 2: Ghi chú và Phương thức -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="note">Ghi chú</label>
+                    <textarea id="note" name="note" placeholder="Ghi chú thêm (tùy chọn)"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Phương thức nhận hàng <span class="required">*</span></label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="pickup" name="method" value="pickup" checked>
+                            <label for="pickup">Tại cửa hàng</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="delivery" name="method" value="delivery">
+                            <label for="delivery">Giao hàng</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hàng 3: Địa chỉ (full width khi hiện) -->
+            <div class="form-group full-width" id="addressGroup">
+                <label for="address">Địa chỉ giao hàng <span class="required">*</span></label>
+                <input type="text" id="address" name="address" placeholder="Nhập địa chỉ giao hàng">
+                <div class="error-text" id="addressError"></div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">Đặt Hàng</button>
+
+            <div class="message" id="message"></div>
+        </form>
+        </div>
+
+        <!-- Feedback Slider Section -->
+        <div class="feedback-section">
+            <h2 class="feedback-title">⭐ Phản hồi từ khách hàng</h2>
+            <div class="slider-container">
+                <div class="slider-track" id="sliderTrack">
+                    <!-- Feedback images từ thư mục images -->
+                    <div class="feedback-item">
+                        <img src="images/image_1.jpg" alt="Feedback 1" loading="lazy">
+                    </div>
+                    <div class="feedback-item">
+                        <img src="images/image_2.jpg" alt="Feedback 2" loading="lazy">
+                    </div>
+                    <div class="feedback-item">
+                        <img src="images/image_3.jpg" alt="Feedback 3" loading="lazy">
+                    </div>
+                    <div class="feedback-item">
+                        <img src="images/image_4.jpg" alt="Feedback 4" loading="lazy">
+                    </div>
+                    <div class="feedback-item">
+                        <img src="images/image_5.jpg" alt="Feedback 5" loading="lazy">
+                    </div>
+                    <div class="feedback-item">
+                        <img src="images/image_6.jpg" alt="Feedback 6" loading="lazy">
+                    </div>
+                    <div class="feedback-item">
+                        <img src="images/image_7.jpg" alt="Feedback 7" loading="lazy">
+                    </div>
+                    <div class="feedback-item">
+                        <img src="images/image_8.jpg" alt="Feedback 8" loading="lazy">
+                    </div>
+                    <div class="feedback-item">
+                        <img src="images/image_9.jpg" alt="Feedback 9" loading="lazy">
+                    </div>
+                    <!-- Duplicate for seamless loop -->
+                    <div class="feedback-item">
+                        <img src="images/image_1.jpg" alt="Feedback 1" loading="lazy">
+                    </div>
+                    <div class="feedback-item">
+                        <img src="images/image_2.jpg" alt="Feedback 2" loading="lazy">
+                    </div>
+                    <div class="feedback-item">
+                        <img src="images/image_3.jpg" alt="Feedback 3" loading="lazy">
+                    </div>
+                    <div class="feedback-item">
+                        <img src="images/image_4.jpg" alt="Feedback 4" loading="lazy">
+                    </div>
+                    <div class="feedback-item">
+                        <img src="images/image_5.jpg" alt="Feedback 5" loading="lazy">
+                    </div>
+                    <div class="feedback-item">
+                        <img src="images/image_6.jpg" alt="Feedback 6" loading="lazy">
+                    </div>
+                    <div class="feedback-item">
+                        <img src="images/image_7.jpg" alt="Feedback 7" loading="lazy">
+                    </div>
+                    <div class="feedback-item">
+                        <img src="images/image_8.jpg" alt="Feedback 8" loading="lazy">
+                    </div>
+                    <div class="feedback-item">
+                        <img src="images/image_9.jpg" alt="Feedback 9" loading="lazy">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Thay đổi URL này bằng Web App URL từ Google Apps Script
+        const API_URL = 'https://script.google.com/macros/s/AKfycbzfEsksMmzsz4vfGgezHO4Jmo2cBwfucAUaG_n5jdPV1AddsF6qBrGKD8C-1jEv-DqHHw/exec';
+
+        const form = document.getElementById('orderForm');
+        const methodRadios = document.querySelectorAll('input[name="method"]');
+        const addressGroup = document.getElementById('addressGroup');
+        const addressInput = document.getElementById('address');
+        const submitBtn = document.getElementById('submitBtn');
+        const messageDiv = document.getElementById('message');
+
+        // Hiển thị/ẩn trường địa chỉ dựa trên phương thức
+        methodRadios.forEach(radio => {
+            radio.addEventListener('change', function() {
+                if (this.value === 'delivery') {
+                    addressGroup.classList.add('show');
+                    addressInput.setAttribute('required', 'required');
+                } else {
+                    addressGroup.classList.remove('show');
+                    addressInput.removeAttribute('required');
+                    addressInput.value = '';
+                }
+            });
+        });
+
+        // Xử lý submit form
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            // Reset errors
+            document.querySelectorAll('.error-text').forEach(el => {
+                el.classList.remove('show');
+                el.textContent = '';
+            });
+            messageDiv.className = 'message';
+            messageDiv.textContent = '';
+
+            // Lấy giá trị form
+            const formData = {
+                phone: document.getElementById('phone').value.trim(),
+                quantity: parseInt(document.getElementById('quantity').value),
+                note: document.getElementById('note').value.trim() || null,
+                method: document.querySelector('input[name="method"]:checked').value,
+                address: document.getElementById('address').value.trim() || null
+            };
+
+            // Validation
+            let hasError = false;
+
+            if (!formData.phone) {
+                showError('phoneError', 'Vui lòng nhập số điện thoại');
+                hasError = true;
+            }
+
+            if (!formData.quantity || formData.quantity < 1) {
+                showError('quantityError', 'Vui lòng nhập số lượng hợp lệ');
+                hasError = true;
+            }
+
+            if (formData.method === 'delivery' && !formData.address) {
+                showError('addressError', 'Vui lòng nhập địa chỉ giao hàng');
+                hasError = true;
+            }
+
+            if (hasError) {
+                return;
+            }
+
+            // Disable submit button
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Đang xử lý...';
+
+            try {
+                // Kiểm tra URL
+                if (!API_URL || API_URL.includes('YOUR_APPS_SCRIPT')) {
+                    showMessage('error', 'Vui lòng cấu hình Web App URL trong file index.html');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Đặt Hàng';
+                    return;
+                }
+
+                // Sử dụng GET với query parameters để tránh CORS issues
+                // Encode dữ liệu vào URL
+                const params = new URLSearchParams({
+                    phone: formData.phone,
+                    quantity: formData.quantity.toString(),
+                    note: formData.note || '',
+                    method: formData.method,
+                    address: formData.address || ''
+                });
+                
+                const response = await fetch(API_URL + '?' + params.toString(), {
+                    method: 'GET',
+                    mode: 'no-cors' // Bỏ qua CORS check
+                });
+                
+                // Với no-cors, không thể đọc response
+                // Giả sử thành công nếu không có lỗi
+                showMessage('success', 'Đơn hàng đã được gửi thành công! Chúng tôi sẽ liên hệ với bạn sớm.');
+                form.reset();
+                addressGroup.classList.remove('show');
+            } catch (error) {
+                let errorMsg = 'Lỗi kết nối: ' + error.message;
+                
+                // Thêm hướng dẫn cụ thể
+                if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+                    errorMsg += '<br><br>💡 <strong>Gợi ý khắc phục:</strong><br>';
+                    errorMsg += '1. Đảm bảo bạn đang chạy website qua HTTP server (không mở trực tiếp file://)<br>';
+                    errorMsg += '2. Kiểm tra Web App URL đã đúng chưa<br>';
+                    errorMsg += '3. Kiểm tra Apps Script đã được deploy với "Who has access: Anyone"<br>';
+                    errorMsg += '4. Mở Console (F12) để xem lỗi chi tiết';
+                }
+                
+                showMessage('error', errorMsg);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Đặt Hàng';
+            }
+        });
+
+        function showError(elementId, message) {
+            const errorEl = document.getElementById(elementId);
+            errorEl.textContent = message;
+            errorEl.classList.add('show');
+        }
+
+        function showMessage(type, message) {
+            messageDiv.className = `message ${type}`;
+            // Cho phép HTML trong message (cho error messages có format)
+            if (type === 'error' && message.includes('<br>')) {
+                messageDiv.innerHTML = message;
+            } else {
+                messageDiv.textContent = message;
+            }
+        }
+
+        // Slider tự động chạy vô hạn với CSS animation
+        // Animation được xử lý hoàn toàn bằng CSS để tối ưu hiệu suất
+    </script>
+</body>
+</html>

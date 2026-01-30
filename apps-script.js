@@ -34,7 +34,8 @@ function doPost(e) {
         quantity: parseInt(e.parameter.quantity) || 0,
         note: e.parameter.note || '',
         method: e.parameter.method || '',
-        address: e.parameter.address || ''
+        address: e.parameter.address || '',
+        deliveryTime: e.parameter.deliveryTime || ''
       };
     }
     
@@ -49,14 +50,15 @@ function doPost(e) {
       'yyyy-MM-dd HH:mm:ss'
     );
     
-    // Chuẩn bị dữ liệu để ghi: time, phone, quantity, note, method, address
+    // Chuẩn bị dữ liệu để ghi: time, phone, quantity, note, method, address, deliveryTime
     const rowData = [
       timeString,
       data.phone || '',
       data.quantity || 0,
       data.note || '',
       data.method || '',
-      data.address || ''
+      data.address || '',
+      data.deliveryTime || ''
     ];
     
     // Append row vào sheet
@@ -94,21 +96,22 @@ function setupSheet() {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
   
   // Kiểm tra xem đã có header chưa
-  const firstRow = sheet.getRange(1, 1, 1, 6).getValues()[0];
+  const firstRow = sheet.getRange(1, 1, 1, 7).getValues()[0];
   
   if (firstRow[0] !== 'time') {
     // Tạo header row
-    sheet.getRange(1, 1, 1, 6).setValues([[
+    sheet.getRange(1, 1, 1, 7).setValues([[
       'time',
       'phone',
       'quantity',
       'note',
       'method',
-      'address'
+      'address',
+      'deliveryTime'
     ]]);
     
     // Format header row
-    const headerRange = sheet.getRange(1, 1, 1, 6);
+    const headerRange = sheet.getRange(1, 1, 1, 7);
     headerRange.setFontWeight('bold');
     headerRange.setBackground('#4285f4');
     headerRange.setFontColor('#ffffff');

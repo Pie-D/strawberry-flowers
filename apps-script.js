@@ -35,7 +35,9 @@ function doPost(e) {
         note: e.parameter.note || '',
         method: e.parameter.method || '',
         address: e.parameter.address || '',
-        deliveryTime: e.parameter.deliveryTime || ''
+        deliveryDate: e.parameter.deliveryDate || '',
+        deliveryTime: e.parameter.deliveryTime || '',
+        deliveryDateTime: e.parameter.deliveryDateTime || ''
       };
     }
     
@@ -50,7 +52,9 @@ function doPost(e) {
       'yyyy-MM-dd HH:mm:ss'
     );
     
-    // Chuẩn bị dữ liệu để ghi: time, phone, quantity, note, method, address, deliveryTime
+    // Chuẩn bị dữ liệu để ghi: time, phone, quantity, note, method, address, deliveryDateTime
+    const deliveryDateTime = data.deliveryDateTime || (data.deliveryDate && data.deliveryTime ? `${data.deliveryDate} ${data.deliveryTime}` : '');
+    
     const rowData = [
       timeString,
       data.phone || '',
@@ -58,7 +62,7 @@ function doPost(e) {
       data.note || '',
       data.method || '',
       data.address || '',
-      data.deliveryTime || ''
+      deliveryDateTime
     ];
     
     // Append row vào sheet

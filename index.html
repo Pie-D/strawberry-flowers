@@ -82,6 +82,8 @@
         input[type="text"],
         input[type="tel"],
         input[type="number"],
+        input[type="date"],
+        input[type="time"],
         textarea {
             width: 100%;
             padding: 12px;
@@ -545,8 +547,17 @@
                 </div>
 
                 <div class="form-group" id="deliveryTimeGroup">
-                    <label for="deliveryTime">Thời gian giao hàng <span class="required">*</span></label>
-                    <input type="time" id="deliveryTime" name="deliveryTime" min="08:00" max="22:00" step="60">
+                    <label>Thời gian giao hàng <span class="required">*</span></label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px;">
+                        <div>
+                            <label for="deliveryDate" style="font-size: 13px; color: #666; margin-bottom: 5px; display: block;">Ngày</label>
+                            <input type="date" id="deliveryDate" name="deliveryDate" min="">
+                        </div>
+                        <div>
+                            <label for="deliveryTime" style="font-size: 13px; color: #666; margin-bottom: 5px; display: block;">Giờ</label>
+                            <input type="time" id="deliveryTime" name="deliveryTime" min="08:00" max="22:00" step="60">
+                        </div>
+                    </div>
                     <div class="error-text" id="deliveryTimeError"></div>
                     <small style="color: #666; font-size: 12px; margin-top: 5px; display: block;">Giờ mở cửa: 8:00 - 22:00</small>
                 </div>
@@ -626,7 +637,7 @@
 
     <script>
         // Thay đổi URL này bằng Web App URL từ Google Apps Script
-        const API_URL = 'https://script.google.com/macros/s/AKfycbxN8hsr2gxWk2STip1U4gT4TfKfCvnKXLU_WIbJJKvMHMRoHxSyLCkp9E7nldtZLN-iGw/exec';
+        const API_URL = 'https://script.google.com/macros/s/AKfycbxKTSd2P7NzanNyya8doA4A4DTzeh7airwheJh9DQ5sqPbN9_5dH8kllsXnxWqwoXeGGw/exec';
 
         const form = document.getElementById('orderForm');
         const methodRadios = document.querySelectorAll('input[name="method"]');
@@ -634,7 +645,8 @@
         const addressGroup = document.getElementById('addressGroup');
         const addressInput = document.getElementById('address');
         const deliveryTimeGroup = document.getElementById('deliveryTimeGroup');
-        const deliveryTimeSelect = document.getElementById('deliveryTime');
+        const deliveryDateInput = document.getElementById('deliveryDate');
+        const deliveryTimeInput = document.getElementById('deliveryTime');
         const submitBtn = document.getElementById('submitBtn');
         const messageDiv = document.getElementById('message');
 
@@ -646,15 +658,22 @@
                     addressGroup.classList.add('show');
                     deliveryTimeGroup.classList.add('show');
                     addressInput.setAttribute('required', 'required');
-                    deliveryTimeSelect.setAttribute('required', 'required');
+                    deliveryDateInput.setAttribute('required', 'required');
+                    deliveryTimeInput.setAttribute('required', 'required');
+                    
+                    // Set min date to today
+                    const today = new Date().toISOString().split('T')[0];
+                    deliveryDateInput.setAttribute('min', today);
                 } else {
                     deliveryInfoGroup.style.display = 'none';
                     addressGroup.classList.remove('show');
                     deliveryTimeGroup.classList.remove('show');
                     addressInput.removeAttribute('required');
-                    deliveryTimeSelect.removeAttribute('required');
+                    deliveryDateInput.removeAttribute('required');
+                    deliveryTimeInput.removeAttribute('required');
                     addressInput.value = '';
-                    deliveryTimeSelect.value = '';
+                    deliveryDateInput.value = '';
+                    deliveryTimeInput.value = '';
                 }
             });
         });
@@ -672,13 +691,19 @@
             messageDiv.textContent = '';
 
             // Lấy giá trị form
+            const deliveryDate = document.getElementById('deliveryDate').value;
+            const deliveryTime = document.getElementById('deliveryTime').value;
+            const deliveryDateTime = deliveryDate && deliveryTime ? `${deliveryDate} ${deliveryTime}` : null;
+
             const formData = {
                 phone: document.getElementById('phone').value.trim(),
                 quantity: parseInt(document.getElementById('quantity').value),
                 note: document.getElementById('note').value.trim() || null,
                 method: document.querySelector('input[name="method"]:checked').value,
                 address: document.getElementById('address').value.trim() || null,
-                deliveryTime: document.getElementById('deliveryTime').value || null
+                deliveryDate: deliveryDate || null,
+                deliveryTime: deliveryTime || null,
+                deliveryDateTime: deliveryDateTime
             };
 
             // Validation
@@ -699,8 +724,12 @@
                     showError('addressError', 'Vui lòng nhập địa chỉ giao hàng');
                     hasError = true;
                 }
+                if (!formData.deliveryDate) {
+                    showError('deliveryTimeError', 'Vui lòng chọn ngày giao hàng');
+                    hasError = true;
+                }
                 if (!formData.deliveryTime) {
-                    showError('deliveryTimeError', 'Vui lòng chọn thời gian giao hàng');
+                    showError('deliveryTimeError', 'Vui lòng chọn giờ giao hàng');
                     hasError = true;
                 }
             }
@@ -730,7 +759,9 @@
                     note: formData.note || '',
                     method: formData.method,
                     address: formData.address || '',
-                    deliveryTime: formData.deliveryTime || ''
+                    deliveryDate: formData.deliveryDate || '',
+                    deliveryTime: formData.deliveryTime || '',
+                    deliveryDateTime: formData.deliveryDateTime || ''
                 });
                 
                 const response = await fetch(API_URL + '?' + params.toString(), {
@@ -745,6 +776,8 @@
                 deliveryInfoGroup.style.display = 'none';
                 addressGroup.classList.remove('show');
                 deliveryTimeGroup.classList.remove('show');
+                if (deliveryDateInput) deliveryDateInput.value = '';
+                if (deliveryTimeInput) deliveryTimeInput.value = '';
             } catch (error) {
                 let errorMsg = 'Lỗi kết nối: ' + error.message;
                 
